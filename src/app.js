@@ -306,9 +306,36 @@ function updateUnread(){const n=me?unreadMessages().length:0;root.querySelectorA
 function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
 function pushSupported(){return 'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&(!isIOS()||navigator.standalone||matchMedia('(display-mode: standalone)').matches)}
 function base64Key(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),x=>x.charCodeAt(0))}
-let swRegistration=null,swUpdate=null;
+let swRegistration=null,swUpdate=null,updateNotice=null,updateDismissed=null,updateApplying=false,lastUpdateCheck=0;
+function updateIsBusy(){return !!(activeDialog||chatDraft.trim()||root.querySelector('button[type=submit]:disabled')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]')||chatSendPending)}
+function showAppUpdate(){
+ const worker=swRegistration?.waiting;
+ if(!worker||!navigator.serviceWorker.controller){if(!updateApplying)updateNotice?.remove();return}
+ swUpdate=worker;
+ if(updateDismissed===worker||updateNotice?.isConnected)return;
+ const status=el('p',{class:'update-description',role:'status'},'Новая версия готова. Нажми кнопку, чтобы получить все изменения.');
+ const later=button('Позже',()=>{updateDismissed=worker;updateNotice?.remove()},'update-later');
+ const install=button('Обновить приложение',()=>{
+  if(updateApplying)return;
+  if(updateIsBusy()){status.textContent='Сначала закончи ввод или отправку, затем нажми «Обновить приложение». ';return}
+  const waiting=swRegistration?.waiting;
+  if(!waiting){location.reload();return}
+  updateApplying=true;install.disabled=true;later.disabled=true;install.textContent='Обновляем…';status.textContent='Устанавливаем новую версию нашего мира ♡';
+  let timer;
+  const changed=()=>{clearTimeout(timer);location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',changed,{once:true});
+  const recover=()=>{navigator.serviceWorker.removeEventListener('controllerchange',changed);updateApplying=false;install.disabled=false;later.disabled=false;install.textContent='Обновить приложение';status.textContent='Обновление ещё не завершилось. Попробуй снова.'};
+  timer=setTimeout(recover,15000);
+  try{waiting.postMessage({type:'ACTIVATE'})}catch{clearTimeout(timer);recover()}
+ },'update-install');
+ updateNotice=el('section',{class:'app-update','aria-label':'Доступно обновление приложения'},el('div',{class:'update-notice-copy'},el('span',{class:'update-symbol','aria-hidden':'true'},'↻'),el('div',{},el('strong',{class:'update-title'},'Приложение обновлено!'),status)),el('div',{class:'update-actions'},install,later));
+ root.before(updateNotice);
+}
+function checkAppUpdate(){if(!swRegistration||document.visibilityState==='hidden')return;showAppUpdate();if(Date.now()-lastUpdateCheck<30000)return;lastUpdateCheck=Date.now();swRegistration.update().then(showAppUpdate).catch(()=>{})}
 if('serviceWorker'in navigator&&!demo){
- navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{swRegistration=reg;const notice=()=>{if(!reg.waiting||!navigator.serviceWorker.controller)return;swUpdate=reg.waiting;if(root.querySelector('.app-update'))return;root.append(el('div',{class:'app-update'},el('span',{},'Наш мир обновился ♡'),button('Обновить',()=>{if(activeDialog||chatDraft.trim()||root.querySelector('button[type=submit]:disabled')||document.activeElement?.matches('input,textarea,select')){notify('Сначала завершите ввод или отправку.');return}navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});swUpdate?.postMessage({type:'ACTIVATE'})}))) };notice();reg.addEventListener('updatefound',()=>{reg.installing?.addEventListener('statechange',notice)});reg.update().catch(()=>{})}).catch(()=>{});
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{swRegistration=reg;showAppUpdate();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',showAppUpdate)});checkAppUpdate()}).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateDismissed=null;checkAppUpdate()}});
+ window.addEventListener('online',checkAppUpdate);
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OPEN_ROUTE'&&allowedPushRoutes.has(e.data.route)){if(me){go(e.data.route);sync().catch(()=>{})}else pendingRoute=e.data.route}});
 }
 async function initPush(){
