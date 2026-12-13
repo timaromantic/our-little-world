@@ -63,3 +63,36 @@ button.primary,html[data-theme=dark] button.primary{background:linear-gradient(1
 .story-media-preview:active{transform:scale(.985)}
 @media(max-width:600px){.story-timeline{padding-left:14px;gap:19px}.story-timeline .story-event:before{left:-25px}.story-media-preview{grid-template-columns:minmax(0,1fr);padding:7px}.story-media-meta{padding:12px 28px 8px 6px}.story-media-thumb img{max-height:290px}.story-media-meta strong{font-size:.92rem}.story-media-meta small{font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.story-media-preview{transition:none}.story-media-preview:hover,.story-media-preview:active{transform:none}}
+
+/* Compact persistent music dock. */
+.player.mini-player{position:fixed;z-index:7;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-width:100%;display:grid;gap:0;padding:7px 11px 3px;border-radius:19px;background:var(--paper);border:1px solid var(--line);box-shadow:0 7px 30px #38252a30;animation:mini-in .26s ease-out}
+@keyframes mini-in{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.mini-audio{display:none!important}
+.mini-top{display:flex;align-items:center;gap:9px;min-width:0}
+.mini-player .vinyl-disc{width:40px;height:40px;flex:none;box-shadow:0 2px 5px #0003}
+.mini-player .vinyl-disc span{width:17px;height:17px;font-size:10px}
+.mini-track{flex:1;min-width:0;display:grid;gap:2px;text-align:left}
+.mini-track strong{display:block;font-size:.85rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-track small{font-size:.68rem;line-height:1.1;color:var(--muted)}
+.mini-controls{display:flex;align-items:center;gap:1px;flex:none}
+.mini-control{width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:var(--accent);background:transparent;transition:background .2s,transform .16s,box-shadow .2s;flex:none}
+.mini-control svg{width:22px;height:22px;display:block;pointer-events:none}
+.mini-control.mini-play{background:#8d3446;color:#fff;box-shadow:0 3px 9px #8d344640}
+html[data-theme=dark] .mini-control.mini-play{background:#a34f64;color:#fff}
+.mini-control.mini-close svg{width:18px;height:18px}
+.mini-control.mini-close{color:var(--muted)}
+@media(hover:hover){.mini-control:hover{background:var(--soft)}.mini-control.mini-play:hover{background:#a94c60}}
+.mini-control:active{transform:scale(.9)}
+.mini-progress{display:flex;align-items:center;gap:8px;min-width:0;height:25px}
+.mini-time{font-size:.68rem;line-height:1;min-width:30px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+input.mini-seek{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:25px;padding:0;border:0;background:transparent;cursor:pointer;border-radius:0;touch-action:pan-y;--played:0%}
+.mini-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) 0 var(--played),var(--soft) var(--played) 100%)}
+.mini-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);margin-top:-4.5px;box-shadow:0 1px 3px #38252a40}
+.mini-seek::-moz-range-track{height:4px;border-radius:4px;background:var(--soft)}
+.mini-seek::-moz-range-progress{height:4px;background:var(--accent);border-radius:4px}
+.mini-seek::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--accent)}
+.mini-seek:disabled{opacity:.6;cursor:default}
+#app.music-open .layout{padding-bottom:115px}
+@media(max-width:760px){.player.mini-player{bottom:calc(65px + env(safe-area-inset-bottom));width:calc(100% - 16px);padding:5px 7px 1px;gap:0;border-radius:15px}.mini-top{gap:6px}.mini-player .vinyl-disc{width:34px;height:34px}.mini-track strong{font-size:.79rem}.mini-controls{gap:0}.mini-control svg{width:20px;height:20px}.mini-control.mini-close svg{width:16px;height:16px}.mini-progress{gap:4px;height:23px}#app.music-open .layout{padding-bottom:calc(164px + env(safe-area-inset-bottom))}}
+@media(max-width:350px){.mini-player .vinyl-disc{display:none}.mini-track strong{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){.player.mini-player,.mini-control{animation:none!important;transition:none!important}}
