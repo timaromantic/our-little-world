@@ -318,27 +318,33 @@ html[data-theme=dark] .home-track-play{background:linear-gradient(120deg,#e6abc9
 @media(max-width:350px){.home-dream-content{max-width:100%}.home-dream-art{opacity:.24}.home-music-content{grid-template-columns:84px minmax(0,1fr)}.home-record-art{scale:.77}.home-feature-photo,.home-feature-dream,.home-feature-music{padding:13px}.home-music-actions{gap:4px}}
 @media(prefers-reduced-motion:reduce){.home-feature-card,.home-feature-card *{animation:none!important;transition:none!important}.home-photo-stage .home-daily-print:hover{transform:rotate(-3deg)}}
 
-/* The welcome sequence is a finite, non-blocking overlay, never a modal. */
-.welcome-heart-intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#51263ee8,#1c1424f7 75%);animation:welcome-veil 2.55s ease both}
-html[data-theme=light] .welcome-heart-intro,html:not([data-theme=dark]) .welcome-heart-intro{background:radial-gradient(ellipse at 50% 46%,#ffe1dceF,#f4e5dafA 76%)}
-.welcome-heart-scene{position:relative;width:210px;height:210px;display:grid;place-items:center;transform:translateY(-25px);animation:welcome-heart-pulse 2.4s ease both}
-.welcome-heart-aura{position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(circle,#f7a8bf66 0%,#ec9cb640 35%,transparent 68%);opacity:0;animation:welcome-aura 2.4s ease both}
-.welcome-heart-outline{position:absolute;width:200px;height:200px;overflow:visible;filter:drop-shadow(0 0 8px #e981ad88);animation:welcome-outline-fade 2.4s ease both}
-.welcome-heart-outline path{fill:#d7659140;stroke:#e98db0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:welcome-heart-trace 2.4s ease both}
-html[data-theme=dark] .welcome-heart-outline path{stroke:#ffc5db;fill:#b94a7b40}
-.welcome-heart-spark{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fca6c4;box-shadow:0 0 9px 2px #ec83ad99;animation:welcome-spark-flight 2.25s cubic-bezier(.22,.68,.28,1) both;animation-delay:var(--delay,0s)}
+/* 4.4.3 — synchronized four-second, non-blocking cinematic heart. */
+.welcome-heart-intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#64334de8,#1c1424fa 77%);animation:welcome-veil 3.95s ease both}
+html:not([data-theme=dark]) .welcome-heart-intro{background:radial-gradient(ellipse at 50% 42%,#ffe4defa,#f5e8ddfc 77%)}
+.welcome-heart-scene{position:relative;width:250px;height:250px;display:grid;place-items:center;transform:translateY(-34px);animation:welcome-heart-pulse 3.9s ease both}
+.welcome-heart-aura{position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(circle,#ffbad866 0%,#e990ba40 36%,transparent 69%);opacity:0;animation:welcome-aura 3.9s ease both}
+.welcome-heart-halo{position:absolute;inset:-8%;border:1px solid #ffd4ad80;border-radius:50%;opacity:0;animation:welcome-halo 3.9s ease-out both}
+.welcome-heart-outline{position:absolute;width:250px;height:250px;overflow:visible;filter:drop-shadow(0 0 7px #eb83ad99) drop-shadow(0 0 17px #d969a15c);animation:welcome-outline-fade 3.9s ease both}
+.welcome-heart-outline path{fill:#dc73974d;stroke:#c85c89;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:welcome-heart-trace 3.9s ease both}
+html[data-theme=dark] .welcome-heart-outline path{stroke:#ffd0e4;fill:#e77ba750}
+.welcome-heart-spark{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#ffc0da;box-shadow:0 0 9px 2px #ec83ad99;animation:welcome-spark-flight 3.7s cubic-bezier(.22,.68,.28,1) both;animation-delay:var(--delay,0s)}
 .welcome-heart-spark.tone-1{width:4px;height:4px;background:#ffe0a4;box-shadow:0 0 8px #f4c17c}
 .welcome-heart-spark.tone-2{width:3px;height:3px;background:#fff3e9;box-shadow:0 0 7px #f5a2c4}
-html:not([data-theme=dark]) .welcome-heart-spark.tone-0{background:#c65480}html:not([data-theme=dark]) .welcome-heart-spark.tone-1{background:#bd8450}html:not([data-theme=dark]) .welcome-heart-spark.tone-2{background:#e085ac}
-.welcome-heart-caption{position:absolute;left:12px;right:12px;top:calc(50% + 104px);display:grid;justify-items:center;gap:8px;text-align:center;color:#783b58;animation:welcome-caption-in 2.4s ease both}
+html:not([data-theme=dark]) .welcome-heart-spark.tone-0{background:#b84773}html:not([data-theme=dark]) .welcome-heart-spark.tone-1{background:#bd8450}html:not([data-theme=dark]) .welcome-heart-spark.tone-2{background:#e085ac}
+.welcome-heart-star{position:absolute;left:50%;top:50%;font-size:19px;line-height:1;color:#f9d49a;text-shadow:0 0 10px #f5ca8c;animation:welcome-star-glimmer 3.65s ease both;animation-delay:var(--star-delay,0s)}
+html:not([data-theme=dark]) .welcome-heart-star{color:#b98252;text-shadow:0 0 10px #f1cb99}
+.welcome-heart-caption{position:absolute;left:12px;right:12px;top:calc(50% + 113px);display:grid;justify-items:center;gap:9px;text-align:center;color:#783b58;animation:welcome-caption-in 3.9s ease both}
 html[data-theme=dark] .welcome-heart-caption{color:#ffdfeb}
-.welcome-heart-caption strong{font:600 clamp(1.4rem,6vw,2rem)/1.25 Georgia,'Times New Roman',serif;letter-spacing:-.025em}.welcome-heart-caption span{font-size:.84rem;letter-spacing:.12em}
-@keyframes welcome-veil{0%{opacity:0}12%,61%{opacity:1}100%{opacity:0}}
-@keyframes welcome-heart-pulse{0%{transform:translateY(-25px) scale(.88)}35%{transform:translateY(-25px) scale(1)}49%{transform:translateY(-25px) scale(1.08)}60%{transform:translateY(-25px) scale(1)}70%{transform:translateY(-25px) scale(1.04)}100%{transform:translateY(-25px) scale(1.02)}}
-@keyframes welcome-heart-trace{0%,7%{stroke-dashoffset:1;fill-opacity:0}40%{stroke-dashoffset:0;fill-opacity:.25}58%{stroke-dashoffset:0;fill-opacity:1}75%,100%{stroke-dashoffset:0;fill-opacity:0}}
-@keyframes welcome-outline-fade{0%{opacity:0}20%,62%{opacity:1}93%,100%{opacity:0}}
-@keyframes welcome-aura{0%{opacity:0;scale:.65}45%{opacity:.9;scale:1}60%{opacity:1;scale:1.12}100%{opacity:0;scale:1.4}}
-@keyframes welcome-spark-flight{0%{opacity:0;transform:translate(var(--from-x),var(--from-y)) scale(.35)}12%{opacity:.8}39%,61%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}100%{opacity:0;transform:translate(var(--to-x),var(--to-y)) scale(.2)}}
-@keyframes welcome-caption-in{0%,19%{opacity:0;transform:translateY(8px)}38%,66%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-3px)}}
-@media(max-height:450px){.welcome-heart-scene{scale:.65;transform-origin:center}.welcome-heart-caption{top:calc(50% + 57px)}}
+.welcome-heart-caption strong{font:600 clamp(1.55rem,6vw,2.2rem)/1.25 Georgia,'Times New Roman',serif;letter-spacing:-.025em}.welcome-heart-caption span{font-size:.9rem;letter-spacing:.1em}
+@keyframes welcome-veil{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
+@keyframes welcome-heart-pulse{0%{transform:translateY(-34px) scale(.92)}29%{transform:translateY(-34px) scale(1)}40%{transform:translateY(-34px) scale(1.075)}49%{transform:translateY(-34px) scale(1)}61%{transform:translateY(-34px) scale(1.075)}70%{transform:translateY(-34px) scale(1)}82%,100%{transform:translateY(-34px) scale(1.035)}}
+@keyframes welcome-heart-trace{0%,4%{stroke-dashoffset:1;fill-opacity:0}28%{stroke-dashoffset:0;fill-opacity:.3}36%,76%{stroke-dashoffset:0;fill-opacity:1}100%{stroke-dashoffset:0;fill-opacity:0}}
+@keyframes welcome-outline-fade{0%{opacity:0}12%,77%{opacity:1}100%{opacity:0}}
+@keyframes welcome-aura{0%{opacity:0;transform:scale(.65)}30%{opacity:.8;transform:scale(1)}40%{opacity:1;transform:scale(1.1)}49%{opacity:.8;transform:scale(1)}61%{opacity:1;transform:scale(1.1)}76%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes welcome-halo{0%,68%{opacity:0;transform:scale(.75)}77%{opacity:.48;transform:scale(.95)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes welcome-spark-flight{0%{opacity:0;transform:translate(var(--from-x),var(--from-y)) scale(.35)}10%{opacity:.8}30%,78%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}100%{opacity:0;transform:translate(var(--to-x),var(--to-y)) scale(.2)}}
+@keyframes welcome-star-glimmer{0%,23%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.4)}38%{opacity:.95;transform:translate(var(--sx),var(--sy)) scale(1)}52%{opacity:.5;transform:translate(var(--sx),var(--sy)) scale(.8)}69%{opacity:1;transform:translate(var(--sx),var(--sy)) scale(1.1)}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.4)}}
+@keyframes welcome-caption-in{0%,13%{opacity:0;transform:translateY(8px)}26%,83%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-3px)}}
+@media(max-width:350px){.welcome-heart-scene{scale:.88;transform-origin:center}.welcome-heart-caption{top:calc(50% + 99px)}}
+@media(max-height:450px){.welcome-heart-scene{scale:.65;transform-origin:center}.welcome-heart-caption{top:calc(50% + 65px)}}
 @media(prefers-reduced-motion:reduce){.welcome-heart-intro{display:none!important}}
