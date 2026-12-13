@@ -1,5 +1,5 @@
 const VERSION='__BUILD_VERSION__',CACHE='love-shell-'+VERSION;
-const ROOT=new URL('./',self.location.href),PATHS=['index.html','src/app.js','src/api.js','src/dom.js','src/time.js','src/style.css','config.js','manifest.webmanifest','apple-touch-icon.png','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
+const ROOT=new URL('./',self.location.href),PATHS=['index.html','src/app.js','src/api.js','src/dom.js','src/time.js','src/realtime.js','src/style.css','config.js','manifest.webmanifest','apple-touch-icon.png','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png'];
 const urls=PATHS.map(p=>new URL(p,ROOT).href),safePaths=new Set(urls.map(u=>new URL(u).pathname));
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(urls.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('love-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
