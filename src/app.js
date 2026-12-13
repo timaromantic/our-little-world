@@ -328,25 +328,36 @@ function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator
 function pushSupported(){return 'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&(!isIOS()||navigator.standalone||matchMedia('(display-mode: standalone)').matches)}
 function base64Key(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),x=>x.charCodeAt(0))}
 let swRegistration=null,swUpdate=null,updateNotice=null,updateDismissed=null,updateApplying=false,lastUpdateCheck=0;
-let welcomePending=false,autoWelcome=null,welcomeTimer=null,updateDiscoveryDone=false;
-function clearWelcome(){clearTimeout(welcomeTimer);welcomePending=false;autoWelcome=null}
+let welcomePending=false,autoWelcome=null,welcomeTimer=null,introTimer=null,updateDiscoveryDone=false,welcomeSeen=false;
+function removeWelcomeIntro(){clearTimeout(introTimer);introTimer=null;autoWelcome?.remove();autoWelcome=null}
+function clearWelcome(){clearTimeout(welcomeTimer);welcomePending=false;removeWelcomeIntro();welcomeSeen=false}
+function heartIntroPoints(count=32){return Array.from({length:count},(_,i)=>{const t=2*Math.PI*i/count,x=16*Math.sin(t)**3,y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));const angle=t+0.25,spread=1.7+(i%4)*0.14;return {x:x*5.7,y:y*5.7,fromX:Math.cos(angle)*165,fromY:Math.sin(angle)*165,toX:x*5.7*spread,toY:y*5.7*spread,delay:(i%6)*0.025}})}
+function startWelcomeIntro(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){welcomeSeen=true;return}
+ const layer=el('div',{class:'welcome-heart-intro','aria-hidden':'true'});
+ const scene=el('div',{class:'welcome-heart-scene'});
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 200 200');svg.setAttribute('class','welcome-heart-outline');svg.setAttribute('aria-hidden','true');
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M100 176 C80 161 22 125 15 79 C7 30 64 10 100 54 C136 10 193 30 185 79 C178 125 120 161 100 176 Z');path.setAttribute('pathLength','1');svg.append(path);scene.append(el('div',{class:'welcome-heart-aura'}),svg);
+ for(const [i,point] of heartIntroPoints().entries()){const spark=el('span',{class:'welcome-heart-spark tone-'+i%3});for(const [k,v] of Object.entries(point))spark.style.setProperty('--'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v+(k==='delay'?'s':'px'));scene.append(spark)}
+ layer.append(scene,el('div',{class:'welcome-heart-caption'},el('strong',{},'Наш маленький мир'),el('span',{},'Только для двоих ♡')));
+ document.body.append(layer);autoWelcome=layer;introTimer=setTimeout(()=>{if(autoWelcome===layer){removeWelcomeIntro();welcomeSeen=true}},2600)
+}
 function maybeWelcome(){
- if(!welcomePending||!me||page!=='home'||activeDialog||updateApplying||updateNotice?.isConnected)return;
- if(sessionStorage.getItem('love.envelope')){welcomePending=false;return}
+ if(!welcomePending||!me||page!=='home'||activeDialog||updateApplying||updateNotice?.isConnected||document.visibilityState==='hidden')return;
+ if(welcomeSeen){welcomePending=false;return}
  if(swRegistration?.waiting&&navigator.serviceWorker.controller&&updateDismissed!==swRegistration.waiting)return;
  if(!updateDiscoveryDone&&'serviceWorker'in navigator&&!demo)return;
- welcomePending=false;clearTimeout(welcomeTimer);autoWelcome=envelope()
+ welcomePending=false;clearTimeout(welcomeTimer);startWelcomeIntro()
 }
 function requestWelcome(){
- if(page!=='home'||sessionStorage.getItem('love.envelope'))return;
+ if(page!=='home'||welcomeSeen)return;
  welcomePending=true;clearTimeout(welcomeTimer);
- // A slow or unavailable update check must not prevent normal use.
- welcomeTimer=setTimeout(()=>{updateDiscoveryDone=true;maybeWelcome()},2500);
+ welcomeTimer=setTimeout(()=>{updateDiscoveryDone=true;maybeWelcome()},1800);
  maybeWelcome()
 }
 function prioritizeAppUpdate(){
- // Only interrupt the automatically opened greeting, never a user's own dialog.
- if(autoWelcome&&activeDialog===autoWelcome){const seen=sessionStorage.getItem('love.envelope');autoWelcome=null;welcomePending=!seen;closeDialog()}
+ // The automatic intro may disappear immediately. User-opened dialogs are never closed.
+ if(autoWelcome){removeWelcomeIntro();welcomePending=!welcomeSeen}
 }
 function finishUpdateDiscovery(){updateDiscoveryDone=true;showAppUpdate();maybeWelcome()}
 function updateIsBusy(){return !!(activeDialog||chatDraft.trim()||root.querySelector('button[type=submit]:disabled')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]')||chatSendPending)}
@@ -378,7 +389,7 @@ function showAppUpdate(){
 function checkAppUpdate(){if(!swRegistration||document.visibilityState==='hidden')return;showAppUpdate();if(Date.now()-lastUpdateCheck<30000)return;lastUpdateCheck=Date.now();swRegistration.update().then(()=>{showAppUpdate();if(!swRegistration.installing)finishUpdateDiscovery()}).catch(finishUpdateDiscovery)}
 if('serviceWorker'in navigator&&!demo){
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{swRegistration=reg;showAppUpdate();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{showAppUpdate();if(['installed','activated','redundant'].includes(worker.state))finishUpdateDiscovery()})});checkAppUpdate()}).catch(finishUpdateDiscovery);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateDismissed=null;checkAppUpdate()}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updateDismissed=null;checkAppUpdate();maybeWelcome()}else if(autoWelcome){removeWelcomeIntro();welcomeSeen=true}});
  window.addEventListener('online',checkAppUpdate);
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='OPEN_ROUTE'&&allowedPushRoutes.has(e.data.route)){if(me){go(e.data.route);sync().catch(()=>{})}else pendingRoute=e.data.route}});
 }
