@@ -4,7 +4,7 @@ const code=src.slice(src.indexOf('function musicTime('),src.indexOf('function le
 function setup(){
  const records=[{title:'First',data:{path:'a'}},{title:'Second',data:{path:'b'}}];let active;
  const node=(tag,attrs={},...children)=>{const ev={},classes=new Set();return {tag,attrs,children,paused:true,ended:false,duration:120,currentTime:0,style:{setProperty(){}},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),toggle:(x,v)=>v?classes.add(x):classes.delete(x)},setAttribute(k,v){this.attrs[k]=v},append(...n){this.children.push(...n)},replaceChildren(...n){this.children=n},addEventListener(k,fn){(ev[k]??=[]).push(fn)},emit(k){for(const fn of ev[k]||[])fn()},play(){this.paused=false;this.emit('play');return Promise.resolve()},pause(){this.paused=true;this.emit('pause')}}};
- const ctx={document:{createElementNS:(_,tag)=>node(tag)},el:node,root:node('root'),player:node('player'),musicRequest:0,sessionEpoch:1,me:{id:'fake'},playing:null,playlistIndex:0,by:()=>records,url:async path=>path,task:fn=>fn,notify:()=>{},stopMusic:()=>{ctx.musicRequest++;ctx.playing=null}};
+ const ctx={document:{createElementNS:(_,tag)=>node(tag)},el:node,root:node('root'),player:node('player'),musicRequest:0,sessionEpoch:1,me:{id:'fake'},playing:null,playlistIndex:0,by:()=>records,url:async path=>path,task:fn=>fn,notify:()=>{},paintMusicActive:()=>{},activeTrackId:null,stopMusic:()=>{ctx.musicRequest++;ctx.playing=null}};
  runInNewContext(code,ctx);return ctx;
 }
 const find=(n,p)=>!n||typeof n!=='object'?null:p(n)?n:(n.children||[]).map(x=>find(x,p)).find(Boolean)||null;
