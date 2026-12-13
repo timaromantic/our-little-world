@@ -8,7 +8,7 @@ self.addEventListener('fetch',event=>{const req=event.request,u=new URL(req.url)
  const navigation=req.mode==='navigate'&&(u.pathname===ROOT.pathname||u.pathname===ROOT.pathname+'index.html');if(!navigation&&!safePaths.has(u.pathname))return;
  // Never cache query strings or private requests. Versioned assets use the public path only.
  if(!navigation&&u.search&&u.search!=='?v='+VERSION)return;
- event.respondWith((async()=>{const cache=await caches.open(CACHE),key=navigation?new URL('index.html',ROOT).href:u.origin+u.pathname;try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&response.type==='basic'&&!response.redirected)await cache.put(key,response.clone());return response}catch{const cached=await cache.match(key);return cached||Response.error()}})());
+ event.respondWith((async()=>{const cache=await caches.open(CACHE),key=navigation?new URL('index.html',ROOT).href:u.origin+u.pathname;const cached=await cache.match(key);if(!navigation&&cached)return cached;try{return await fetch(req,{cache:'no-cache'})}catch{return cached||Response.error()}})());
 });
 const routes=new Set(['home','message','heart','letter','card','dream','album','video','surprise','manage']);
 self.addEventListener('push',event=>{let d={};try{d=event.data?.json()||{}}catch{}const route=routes.has(d.route)?d.route:'home';event.waitUntil(self.registration.showNotification(typeof d.title==='string'?d.title.slice(0,80):'Наш маленький мир',{body:typeof d.body==='string'?d.body.slice(0,180):'У тебя новый момент ♡',icon:new URL('icons/icon-192.png',ROOT).href,tag:typeof d.tag==='string'?d.tag.slice(0,150):'love-update',data:{route}}))});
