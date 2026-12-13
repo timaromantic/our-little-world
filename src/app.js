@@ -61,13 +61,13 @@ function loadVideoPreview(r,node,paint){
  const key=r.data?.path,epoch=sessionEpoch;if(!key||demo||!me)return;
  const cached=videoPreviewCache.get(key);if(cached&&(cached.src||Date.now()-cached.at<60000)){paint(cached);void persistVideoPreview(r,cached,epoch);return}
  let work=videoPreviewPending.get(key);
- if(!work){work=videoPreviewChain.catch(()=>{}).then(async()=>{if(epoch!==sessionEpoch||!me||!node.isConnected||document.visibilityState==='hidden')return null;try{const src=await url(key);if(epoch!==sessionEpoch||!me||!node.isConnected)return null;const result=await captureVideoFrame(src,{remote:true});if(epoch!==sessionEpoch||!me)return null;return rememberVideoPreview(key,result)}catch{return null}});
+ if(!work){work=videoPreviewChain.catch(()=>{}).then(async()=>{if(epoch!==sessionEpoch||!me||page!=='video'||document.visibilityState==='hidden')return null;try{const src=await url(key);if(epoch!==sessionEpoch||!me||page!=='video')return null;const result=await captureVideoFrame(src,{remote:true});if(epoch!==sessionEpoch||!me)return null;return rememberVideoPreview(key,result)}catch{return null}});
  videoPreviewPending.set(key,work);videoPreviewChain=work;work.finally(()=>{if(videoPreviewPending.get(key)===work)videoPreviewPending.delete(key)})}
  work.then(item=>{if(item&&epoch===sessionEpoch&&me){if(node.isConnected)paint(item);void persistVideoPreview(r,item,epoch)}}).catch(()=>{})
 }
 function videoFilmPreview(r){
  const existing=r.data?.thumb,valid=Number.isFinite(r.data?.duration)&&r.data.duration>0;
- const visual=existing?thumbnail(r):el('div',{class:'film-placeholder'},'▷'),duration=el('span',{class:'film-duration',hidden:!valid},valid?musicTime(r.data.duration):'');
+ const visual=existing?thumbnail(r):el('div',{class:'film-placeholder'},'▷'),duration=el('span',{class:'film-duration'},valid?musicTime(r.data.duration):'');duration.hidden=!valid;
  const node=el('div',{class:'film-preview'},visual,el('span',{class:'film-play','aria-hidden':'true'},'▶'),duration);
  if(!existing||!valid){const load=()=>loadVideoPreview(r,node,item=>{if(!existing&&item.src){const image=el('img',{src:item.src,alt:r.title,decoding:'async'});if(visual.isConnected)visual.replaceWith(image)}if(!valid&&item.duration){duration.textContent=musicTime(item.duration);duration.hidden=false}});
  if('IntersectionObserver'in window){mediaObserver??=new IntersectionObserver(list=>list.forEach(x=>{if(x.isIntersecting){mediaObserver.unobserve(x.target);x.target._load?.()}}),{rootMargin:'140px'});node._load=load;mediaObserver.observe(node)}else setTimeout(load,0)}
