@@ -335,14 +335,16 @@ const WELCOME_DURATION=4000;
 function heartIntroPoint(t){return {x:16*Math.sin(t)**3*6.8,y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*6.8-17}}
 function heartIntroPath(){return Array.from({length:160},(_,i)=>{const {x,y}=heartIntroPoint(2*Math.PI*i/160);return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}).join(' ')+' Z'}
 function heartIntroPoints(count=40){return Array.from({length:count},(_,i)=>{const t=2*Math.PI*i/count,{x,y}=heartIntroPoint(t),angle=t+0.3,spread=1.55+(i%5)*0.13;return {x,y,fromX:Math.cos(angle)*190,fromY:Math.sin(angle)*190,toX:x*spread+Math.cos(t)*15,toY:y*spread+Math.sin(t)*15,delay:(i%6)*0.025}})}
+function heartPulseSparks(count=18){return Array.from({length:count},(_,i)=>{const t=2*Math.PI*(i+.32)/count,{x,y}=heartIntroPoint(t),angle=Math.atan2(y,x),distance=36+(i%5)*13;return {x,y,dx:x+Math.cos(angle)*distance,dy:y+Math.sin(angle)*distance,delay:(i%4)*.018,kind:i%3}})}
 function startWelcomeIntro(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){welcomeSeen=true;return}
  const layer=el('div',{class:'welcome-heart-intro','aria-hidden':'true'});
  const scene=el('div',{class:'welcome-heart-scene'});
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','-125 -125 250 250');svg.setAttribute('class','welcome-heart-outline');svg.setAttribute('aria-hidden','true');
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',heartIntroPath());path.setAttribute('pathLength','1');svg.append(path);scene.append(el('div',{class:'welcome-heart-aura'}),el('div',{class:'welcome-heart-halo'}),svg);
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',heartIntroPath());path.setAttribute('pathLength','1');svg.append(path);scene.append(el('div',{class:'welcome-heart-aura'}),el('div',{class:'welcome-heart-halo'}),el('div',{class:'welcome-pulse-wave wave-one'}),el('div',{class:'welcome-pulse-wave wave-two'}),svg);
  for(const [i,point] of heartIntroPoints().entries()){const spark=el('span',{class:'welcome-heart-spark tone-'+i%3});for(const [k,v] of Object.entries(point))spark.style.setProperty('--'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v+(k==='delay'?'s':'px'));scene.append(spark)}
- for(const [i,xy] of [[-108,-54],[108,-64],[-83,78],[97,68]].entries()){scene.append(el('span',{class:'welcome-heart-star star-'+i,style:{'--sx':xy[0]+'px','--sy':xy[1]+'px','--star-delay':(i*.1)+'s'}},i%2?'✧':'✦'))}
+ for(const point of heartPulseSparks()){const spark=el('span',{class:'welcome-pulse-spark pulse-tone-'+point.kind,style:{'--px':point.x+'px','--py':point.y+'px','--pdx':point.dx+'px','--pdy':point.dy+'px','--pd':point.delay+'s'}});scene.append(spark)}
+ for(const [i,xy] of [[-108,-54],[108,-64],[-83,78],[97,68],[-125,8],[118,12],[-43,-108],[55,-102]].entries()){scene.append(el('span',{class:'welcome-heart-star star-'+i,style:{'--sx':xy[0]+'px','--sy':xy[1]+'px','--star-delay':(i*.1)+'s'}},i%2?'✧':'✦'))}
  layer.append(scene,el('div',{class:'welcome-heart-caption'},el('strong',{},'Наш маленький мир'),el('span',{},'Только для двоих ♡')));
  document.body.append(layer);autoWelcome=layer;introTimer=setTimeout(()=>{if(autoWelcome===layer){removeWelcomeIntro();welcomeSeen=true}},WELCOME_DURATION)
 }

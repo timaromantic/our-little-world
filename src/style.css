@@ -348,3 +348,28 @@ html[data-theme=dark] .welcome-heart-caption{color:#ffdfeb}
 @media(max-width:350px){.welcome-heart-scene{scale:.88;transform-origin:center}.welcome-heart-caption{top:calc(50% + 99px)}}
 @media(max-height:450px){.welcome-heart-scene{scale:.65;transform-origin:center}.welcome-heart-caption{top:calc(50% + 65px)}}
 @media(prefers-reduced-motion:reduce){.welcome-heart-intro{display:none!important}}
+
+/* Heartbeat fireworks: bounded, two synchronized bursts rather than idle dots. */
+.welcome-pulse-wave{position:absolute;inset:0;border:1.5px solid #f7b3cb;border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 12px #efb3d0aa;animation:welcome-beat-wave 3.9s ease-out both}
+.welcome-pulse-wave.wave-two{border-color:#e6b873;box-shadow:0 0 13px #f0c58788;animation-name:welcome-beat-wave-second}
+.welcome-pulse-spark{position:absolute;z-index:2;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff2c5;color:#ffdb9a;box-shadow:0 0 7px 1px currentColor;opacity:0;animation:welcome-beat-sparks 3.7s linear both;animation-delay:var(--pd,0s)}
+.welcome-pulse-spark.pulse-tone-1{background:#ffd4e7;color:#ee91be;width:5px;height:5px}
+.welcome-pulse-spark.pulse-tone-2{border-radius:1px;width:6px;height:6px;background:#fff9ec;color:#f3d0a5}
+html:not([data-theme=dark]) .welcome-pulse-spark{background:#c99149;color:#d5a255}
+html:not([data-theme=dark]) .welcome-pulse-spark.pulse-tone-1{background:#c94f82;color:#e5a0bd}
+html:not([data-theme=dark]) .welcome-pulse-spark.pulse-tone-2{background:#b66894;color:#d995b5}
+html:not([data-theme=dark]) .welcome-pulse-wave{border-color:#c66a9b;box-shadow:0 0 12px #cf83a577}
+html:not([data-theme=dark]) .welcome-pulse-wave.wave-two{border-color:#bc894e}
+.welcome-heart-star{z-index:3}
+@keyframes welcome-beat-wave{0%,35%{opacity:0;transform:scale(.72)}40%{opacity:.72;transform:scale(.86)}56%,100%{opacity:0;transform:scale(1.42)}}
+@keyframes welcome-beat-wave-second{0%,56%{opacity:0;transform:scale(.72)}61%{opacity:.72;transform:scale(.86)}78%,100%{opacity:0;transform:scale(1.42)}}
+@keyframes welcome-beat-sparks{
+ 0%,38%{opacity:0;transform:translate(var(--px),var(--py)) scale(.15)}
+ 42%{opacity:1;transform:translate(var(--px),var(--py)) scale(1.2)}
+ 57%{opacity:0;transform:translate(var(--pdx),var(--pdy)) rotate(65deg) scale(.2)}
+ 59%,60%{opacity:0;transform:translate(var(--px),var(--py)) scale(.15)}
+ 64%{opacity:1;transform:translate(var(--px),var(--py)) scale(1.2)}
+ 80%,100%{opacity:0;transform:translate(var(--pdx),var(--pdy)) rotate(100deg) scale(.2)}
+}
+@keyframes welcome-star-glimmer{0%,23%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.4)}38%,42%{opacity:1;transform:translate(var(--sx),var(--sy)) scale(1.25)}50%{opacity:.28;transform:translate(var(--sx),var(--sy)) scale(.65)}61%,65%{opacity:1;transform:translate(var(--sx),var(--sy)) scale(1.3)}76%{opacity:.55;transform:translate(var(--sx),var(--sy)) scale(.9)}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.4)}}
+@media(prefers-reduced-motion:reduce){.welcome-pulse-wave,.welcome-pulse-spark{animation:none!important;display:none}}
