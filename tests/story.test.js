@@ -25,3 +25,5 @@ test('story renders cards and omits empty date/body; video without poster has fa
 });
 
 test('story honors owner-selected appearance without changing original event',()=>{const photo={id:'p',kind:'photo',title:'Fixture photo',data:{path:'x'}},video={id:'v',kind:'video',title:'Fixture video',data:{path:'y'}},event={id:'e',kind:'event',title:'Fixture event',data:{media_id:'v'}};const {ctx,opened}=setup([photo,video,event]);ctx.appearanceMedia=key=>key==='event:e'?photo:null;const preview=all(ctx.story()[3],n=>n.attrs?.class==='story-media-preview')[0];preview.attrs.onclick();assert.equal(opened(),photo);assert.equal(event.data.media_id,'v')});
+
+test('story events without media do not get unrelated photos',()=>{const {ctx}=setup([{id:'p',kind:'photo',data:{path:'p'}},{id:'e',kind:'event',title:'No photo',data:{}}]);assert.equal(ctx.mediaLink(undefined),null);assert.equal(all(ctx.story()[3],n=>n.attrs?.class==='story-media-preview').length,0)});
