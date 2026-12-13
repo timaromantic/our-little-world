@@ -246,3 +246,17 @@ html[data-theme=dark] .chat-header{background:linear-gradient(125deg,#503344,#40
 html[data-theme=dark] .app-update{background:linear-gradient(140deg,#4f2e46,#35263e);color:#fff1f6;border-color:#a36f8f;box-shadow:0 8px 24px #0005}html[data-theme=dark] .update-description{color:#e8c9db}html[data-theme=dark] .update-symbol{background:#b96c92;color:#fff}html[data-theme=dark] .app-update .update-install{background:#f0b1d0;color:#4b2440}html[data-theme=dark] .app-update .update-later{color:#f2d4e4;border-color:#966c87}
 @media(max-width:760px){.app-update{top:env(safe-area-inset-top,0px);width:calc(100% - 24px);margin:10px auto 0;padding:13px;gap:11px}.update-title{font-size:1.13rem}.update-description{font-size:.82rem}.update-symbol{width:40px;height:40px;font-size:26px}.app-update .update-install{min-height:54px;font-size:1rem}.app-update .update-later{min-height:54px;font-size:.83rem}}
 body:has(.chat-compose textarea:focus) .app-update{position:relative;top:auto}
+
+/* Center the update card and let the two main Polaroids swap in place. */
+.app-update{position:fixed;top:50%;left:50%;bottom:auto;transform:translate(-50%,-50%);width:min(calc(100% - 28px),420px);max-width:none;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow-y:auto;margin:0;padding:22px;gap:18px;box-shadow:0 18px 70px #43233755;animation:update-center-in .24s ease-out}
+.update-notice-copy{flex-direction:column;text-align:center;gap:12px}.update-symbol{width:57px;height:57px;font-size:35px}.update-title{font-size:1.3rem}.update-description{font-size:.9rem}
+@keyframes update-center-in{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+body:has(input:focus,textarea:focus,select:focus,[contenteditable=true]:focus) .app-update{display:none}
+.hero-prints .hero-print{transition:transform .46s cubic-bezier(.22,.75,.22,1),width .46s cubic-bezier(.22,.75,.22,1),z-index 0s .20s,box-shadow .25s;touch-action:manipulation;translate:none;scale:none;cursor:pointer}
+.hero-prints .hero-print.print-0{z-index:2}
+.hero-prints .hero-print.print-1{z-index:1}
+.hero-prints.photos-swapped .hero-print.print-0{width:70%;transform:rotate(10deg) translate(20px,65px);z-index:1}
+.hero-prints.photos-swapped .hero-print.print-1{width:90%;transform:rotate(-8deg) translate(-5px,-12px);z-index:2}
+.hero-prints .hero-print:hover,.hero-prints .hero-print:focus-visible{translate:none;scale:none}
+@media(max-width:760px){.app-update{top:50%;width:calc(100% - 28px);margin:0;padding:19px;gap:15px}.update-title{font-size:1.25rem}.update-description{font-size:.88rem}.hero-prints.photos-swapped .hero-print.print-0{width:53%;transform:rotate(10deg) translate(60px,25px)}.hero-prints.photos-swapped .hero-print.print-1{width:65%;transform:rotate(-8deg) translate(-24px,-4px)}}
+@media(prefers-reduced-motion:reduce){.app-update{animation:none}.hero-prints .hero-print{transition:none}}
