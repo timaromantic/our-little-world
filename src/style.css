@@ -491,3 +491,5 @@ html[data-theme=dark] :is(.lb-settings,.lb-secondary,.lb-jump){background:#40212
 .lb-layout-option[data-layout=ribbon] .lb-layout-mini{border-left:5px solid #81374c}
 .lb-layout-option[data-layout=flowers] .lb-layout-mini{background:#e9aab3}
 .lb-layout-option[data-layout=note] i{height:62%}
+
+.lb-editor-dialog{width:min(96vw,620px)!important;max-width:620px!important;max-height:90dvh;overflow:auto}.lb-editor-dialog .lb-editor-preview img{max-height:100%!important}.lb-editor-canvas .lb-cover{margin:0!important}.lb-editor-dialog .lb-editor-preview{touch-action:pan-y}.lb-editor-dialog .lb-editor-preview:has([data-fit=fill]){touch-action:none}.lb-editor-dialog .lb-photo-image[data-fit=contain]{touch-action:pan-y}.lb-editor-dialog .lb-photo-image[data-fit=fill]{touch-action:none}
