@@ -78,12 +78,12 @@ export function mountLoveBook(host,initial){
   if(!d){page.append(el('div',{class:'lb-blank-mark'},'♡'));return page}
   const content=el('div',{class:'lb-page-content'});
   if(d.type==='intro'){
-   const r=chosen(settings.introPhoto,null);content.append(el('div',{class:'lb-overline'},'ТОЛЬКО ДЛЯ ДВОИХ'),el('h2',{},'Наша маленькая история'),el('div',{class:'lb-names'},opt.names),r?photo(r,copy):null,el('div',{class:'lb-letter-body'},...textParts(settings.intro)),el('div',{class:'lb-script'},'С любовью, навсегда ♡'));
+   const r=chosen(settings.introPhoto,null);content.append(el('div',{class:'lb-overline'},'ТОЛЬКО ДЛЯ ДВОИХ'),el('h2',{},'Наша маленькая история'),el('div',{class:'lb-names'},opt.names),...(r?[photo(r,copy)]:[]),el('div',{class:'lb-letter-body'},...textParts(settings.intro)),el('div',{class:'lb-script'},'С любовью, навсегда ♡'));
   }else if(d.type==='end'){
    const last=pages.filter(p=>p.type==='photo').at(-1)?.photos.at(-1),r=chosen(settings.endPhoto,last);
-   content.append(el('div',{class:'lb-overline'},'♡'),el('h2',{},'Это ещё не конец…'),r?photo(r,copy):null,el('div',{class:'lb-letter-body'},...textParts(settings.ending)),el('div',{class:'lb-names'},opt.names+' ♡'),el('div',{class:'lb-script'},'Продолжение следует…'));
+   content.append(el('div',{class:'lb-overline'},'♡'),el('h2',{},'Это ещё не конец…'),...(r?[photo(r,copy)]:[]),el('div',{class:'lb-letter-body'},...textParts(settings.ending)),el('div',{class:'lb-names'},opt.names+' ♡'),el('div',{class:'lb-script'},'Продолжение следует…'));
   }else{
-   page.classList.add('lb-layout-'+d.template);content.append(el('div',{class:'lb-overline'},d.chapterStart?'ГЛАВА · '+d.chapter:d.chapter),el('div',{class:'lb-photo-arrangement'+(d.photos.length>1?' paired':'')},...d.photos.map(r=>photo(r,copy))),settings.captions?el('div',{class:'lb-script'},decorative[d.template]):null);
+   page.classList.add('lb-layout-'+d.template);content.append(el('div',{class:'lb-overline'},d.chapterStart?'ГЛАВА · '+d.chapter:d.chapter),el('div',{class:'lb-photo-arrangement'+(d.photos.length>1?' paired':'')},...d.photos.map(r=>photo(r,copy))),...(settings.captions?[el('div',{class:'lb-script'},decorative[d.template])]:[]));
    if(d.template===6)content.append(el('div',{class:'lb-seal','aria-hidden':'true'},'♡'));
    if(d.template===5)content.append(el('div',{class:'lb-ribbon-note','aria-hidden':'true'},''));
   }
