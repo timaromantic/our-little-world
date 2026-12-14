@@ -37,7 +37,7 @@ function chapterName(r,albums){
  const album=albums.find(a=>r.data?.album_id===a.id||(!r.data?.album_id&&r.category===a.title));
  return album?{id:album.id,title:album.title}:{id:'other',title:'Другие воспоминания'};
 }
-export function buildBookPages(photos,albums=[],order='album'){
+export function buildBookPages(photos,albums=[],order='album',pageEdits={}){
  const unique=[...new Map(photos.filter(r=>r?.id&&r.kind==='photo'&&r.data?.path).map(r=>[r.id,r])).values()];
  const sorted=unique.sort((a,b)=>(dateKey(a).localeCompare(dateKey(b))||a.id.localeCompare(b.id))*(order==='newest'?-1:1));
  const groups=new Map();
@@ -50,7 +50,7 @@ export function buildBookPages(photos,albums=[],order='album'){
  const pages=[{key:'intro',type:'intro',photos:[]}];
  for(const group of groups.values()){
   // Chapter labels are real album names or recorded months, never invented events.
-  for(let i=0;i<group.photos.length;){const first=group.photos[i],template=bookHash(first.id)%8,n=(template===1||template===3)&&i+1<group.photos.length?2:1;
+  for(let i=0;i<group.photos.length;){const first=group.photos[i],template=bookHash(first.id)%8,n=(template===1||template===3)&&i+1<group.photos.length&&!Object.hasOwn(pageEdits||{},'photo:'+group.photos[i+1].id)?2:1;
    pages.push({key:'photo:'+first.id,type:'photo',chapter:group.title,chapterStart:i===0,template,photos:group.photos.slice(i,i+n)});i+=n;
   }
  }
@@ -72,7 +72,7 @@ function storageSet(key,value){try{localStorage.setItem(key,value)}catch{}}
 function textParts(s){return String(s||'').split(/\n\s*\n/).map(t=>p(t,'lb-letter'))}
 const decorative=['Наш маленький мир ♡','Ты и я','Моменты, которые хочется сохранить','Вместе','Тёплые воспоминания','♡','Маленькие радости','С любовью'];
 export function mountLoveBook(host,initial){
- let opt=initial,settings={...BOOK_DEFAULTS,...initial.settings},pages=buildBookPages(opt.photos,opt.albums,settings.order),step=1,index=0,anchor=opt.bookmark||'intro',opened=!!opt.opened,disposed=false,turn=null,gesture=null,frame=0,coverTimer=0,sparkTimer=0,lastWidth=0,coverBusy=false,queued=null,suppressUntil=0,finalSeen=false,signature='',audio=null,resizeObserver=null;
+ let opt=initial,settings={...BOOK_DEFAULTS,...initial.settings},pages=buildBookPages(opt.photos,opt.albums,settings.order,settings.pageEdits),step=1,index=0,anchor=opt.bookmark||'intro',opened=!!opt.opened,disposed=false,turn=null,gesture=null,frame=0,coverTimer=0,sparkTimer=0,lastWidth=0,coverBusy=false,queued=null,suppressUntil=0,finalSeen=false,signature='',audio=null,resizeObserver=null;
  const cache=new Map(),queue=[];let loading=0;
  const shell=el('section',{class:'love-book','aria-label':'Книга наших воспоминаний'}),stage=el('div',{class:'lb-stage'}),controls=el('div',{class:'lb-controls'}),toolbar=el('div',{class:'lb-toolbar'}),live=el('div',{class:'lb-live','aria-live':'polite'}),chapter=el('div',{class:'lb-chapter'});shell.append(toolbar,stage,chapter,controls,live);host.replaceChildren(shell);
  const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -225,7 +225,7 @@ export function mountLoveBook(host,initial){
  function flush(){if(queued&&!turn&&!gesture&&!coverBusy){const next=queued;queued=null;update(next)}}
  function layout(){if(disposed)return;const width=shell.getBoundingClientRect().width,newStep=width>=690?2:1,changed=Math.abs(width-lastWidth)>4;lastWidth=width;if(newStep===step&&!(changed&&(turn||gesture||coverBusy)))return;const current=pages[index]?.key||anchor;if(turn||gesture){cancelAnimationFrame(frame);frame=0;turn=null;gesture=null;shell.classList.remove('is-turning')}if(coverBusy){clearTimeout(coverTimer);coverBusy=false;shell.classList.remove('is-cover-moving')}step=newStep;index=bookSpreadIndex(bookAnchorIndex(pages,current),pages.length,step);if(opened)drawOpen();else drawCover();flush()}
  function visibility(){if(document.visibilityState==='hidden'){gesture=null;if(turn){cancelAnimationFrame(frame);frame=0;turn=null;drawOpen()}if(coverBusy){clearTimeout(coverTimer);coverBusy=false;shell.classList.remove('is-cover-moving');if(opened)drawOpen();else drawCover()}}else flush()}
- function update(next){if(disposed)return;if(turn||gesture||coverBusy){queued=next;return}const s={...BOOK_DEFAULTS,...next.settings},sig=JSON.stringify([s,next.names,next.date,next.photos.map(r=>[r.id,r.title,r.body,r.event_date,r.created_at,r.category,r.data?.path,r.data?.thumb,r.data?.album_id]),next.albums.map(a=>[a.id,a.title]),next.sharedPhotos.filter(r=>[s.cover,s.introPhoto,s.endPhoto,...Object.values(s.photoSlots||{}).map(v=>v?.photoId)].includes(r.id)).map(r=>[r.id,r.data?.path,r.data?.thumb])]);opt=next;if(sig===signature)return;signature=sig;const current=opened?(pages[index]?.key||anchor):anchor;settings=s;pages=buildBookPages(opt.photos,opt.albums,settings.order);index=bookSpreadIndex(bookAnchorIndex(pages,current),pages.length,step);toolbarDraw();if(opened)drawOpen();else drawCover()}
+ function update(next){if(disposed)return;if(turn||gesture||coverBusy){queued=next;return}const s={...BOOK_DEFAULTS,...next.settings},sig=JSON.stringify([s,next.names,next.date,next.photos.map(r=>[r.id,r.title,r.body,r.event_date,r.created_at,r.category,r.data?.path,r.data?.thumb,r.data?.album_id]),next.albums.map(a=>[a.id,a.title]),next.sharedPhotos.filter(r=>[s.cover,s.introPhoto,s.endPhoto,...Object.values(s.photoSlots||{}).map(v=>v?.photoId)].includes(r.id)).map(r=>[r.id,r.data?.path,r.data?.thumb])]);opt=next;if(sig===signature)return;signature=sig;const current=opened?(pages[index]?.key||anchor):anchor;settings=s;pages=buildBookPages(opt.photos,opt.albums,settings.order,settings.pageEdits);index=bookSpreadIndex(bookAnchorIndex(pages,current),pages.length,step);toolbarDraw();if(opened)drawOpen();else drawCover()}
  function destroy(){disposed=true;cancelAnimationFrame(frame);clearTimeout(coverTimer);clearTimeout(sparkTimer);resizeObserver?.disconnect();window.removeEventListener('resize',layout);document.removeEventListener('visibilitychange',visibility);for(const job of queue)job.resolve('');queue.length=0;cache.clear();turn=null;gesture=null;queued=null;audio?.close().catch(()=>{});audio=null;shell.remove()}
  if('ResizeObserver'in window){resizeObserver=new ResizeObserver(layout);resizeObserver.observe(shell)}window.addEventListener('resize',layout,{passive:true});document.addEventListener('visibilitychange',visibility);
  lastWidth=shell.getBoundingClientRect().width;step=lastWidth>=690?2:1;index=bookSpreadIndex(bookAnchorIndex(pages,anchor),pages.length,step);update(initial);
