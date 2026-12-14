@@ -105,7 +105,7 @@ export function mountLoveBook(host,initial){
  function layoutClass(d,style){const k=style.layout==='auto'?['polaroid','stack','flowers','stack','polaroid','ribbon','note','gold'][d.template??0]:style.layout;return 'lb-compose-'+k}
 
  function pageNode(n,copy=false,draft=null){
-  const d=pages[n],page=el('div',{class:'lb-page '+(d?'lb-'+d.type:'lb-blank')});page.append(...bookCorners(),flowers('top'),flowers('bottom'));
+  const d=pages[n],page=el('div',{class:'lb-page '+(d?(d.type==='photo'?'lb-photo-page':'lb-'+d.type):'lb-blank')});page.append(...bookCorners(),flowers('top'),flowers('bottom'));
   if(!d){page.append(el('div',{class:'lb-blank-mark'},'♡'));return page}
   const style=pageStyle(d,draft),content=el('div',{class:'lb-page-content'});
   if(d.type==='intro'){
